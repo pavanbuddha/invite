@@ -1,6 +1,7 @@
 # invite
 Pavan-Pinky Wedding invitation
 
-Open `index.html` to preview the invitation. Select **Play music** to start the
-optional instrumental loop. When deploying, keep `audio/wedding-instrumental.mp3`
-in the `audio/` directory next to `index.html`.
+Open `index.html` to preview the invitation. The instrumental track loops
+and starts automatically where the browser allows it. If autoplay is blocked,
+the first tap, click, or keypress starts it instead. When deploying, keep
+`audio/wedding-instrumental.m4a` in the `audio/` directory next to `index.html`.

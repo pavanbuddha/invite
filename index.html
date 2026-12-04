@@ -21,7 +21,6 @@
   --gold:#85581A; --gold-bright:#C8963A; --gold-light:#EBCB7C;
   --white:#FFFFFF; --desk:#2B060C;
   --invite-width:480px;
-  --music-top:calc(env(safe-area-inset-top,0px) + 14px);
   --f-display:'Italiana','Cormorant Garamond',Georgia,serif;
   --f-script:'Pinyon Script','Great Vibes','Snell Roundhand',cursive;
   --f-body:'EB Garamond',Garamond,Georgia,serif;
@@ -43,11 +42,6 @@ img{display:block}
 .btn:hover{transform:translateY(-2px);background:var(--maroon-deep)}
 .btn svg{width:16px;height:16px;flex:none}
 
-.music-toggle{position:fixed;top:var(--music-top);right:max(calc(env(safe-area-inset-right,0px) + 14px),calc((100% - var(--invite-width))/2 + 14px));z-index:20;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--gold-light);border-radius:999px;background:var(--maroon-deep);color:var(--gold-light);box-shadow:0 2px 12px rgba(43,6,12,.25);font:600 15px/1 var(--f-body);cursor:pointer}
-.music-toggle:hover{background:var(--maroon)}
-.music-toggle svg{width:16px;height:16px;flex:none}
-.music-toggle[hidden],.music-toggle:not([data-playing]) .music-pause,.music-toggle[data-playing] .music-note{display:none}
-
 /* 9:16 scene boxes */
 .scene{position:relative;width:100%;aspect-ratio:9/16;container-type:inline-size;overflow:hidden}
 .scene>img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -68,7 +62,6 @@ img{display:block}
 .cloud i{width:100%;height:56%;left:0;top:44%;border-radius:40px}
 @keyframes drift{from{transform:translateX(-5cqw)}to{transform:translateX(6cqw)}}
 .hero-copy{position:absolute;left:0;right:0;top:max(7svh,40px);display:flex;flex-direction:column;align-items:center;text-align:center;color:var(--white);text-shadow:0 2px 18px rgba(8,38,96,.5),0 0 3px rgba(8,38,96,.35);z-index:2}
-.music-toggle:not([hidden]) ~ .col .hero-copy{top:max(7svh,calc(var(--music-top) + 56px))}
 .hero-copy .names{font-size:15cqw}
 .hero-copy .amp-only{font-family:var(--f-script);font-size:12cqw;line-height:1;margin:1.5cqw 0 .5cqw}
 .cloudp{position:absolute;height:auto;pointer-events:none;z-index:1;animation:cdrift 60s ease-in-out infinite alternate}
@@ -242,14 +235,7 @@ img{display:block}
 }
 </style>
 
-<button class="music-toggle" type="button" id="music-toggle" hidden>
-  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <path class="music-note" d="M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm12-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/>
-    <path class="music-pause" d="M9 5v14m6-14v14"/>
-  </svg>
-  <span>Play music</span>
-</button>
-<audio id="wedding-music" data-src="audio/wedding-instrumental.mp3" preload="none" loop></audio>
+<audio id="wedding-music" src="audio/wedding-instrumental.m4a" autoplay loop></audio>
 
 <div class="col">
 
@@ -623,32 +609,19 @@ addEventListener('resize',()=>fx.forEach(f=>{f.W=0;}));
 <script>
 (() => {
   const music = document.getElementById('wedding-music');
-  const button = document.getElementById('music-toggle');
-  const label = button.querySelector('span');
+  const fallback = new AbortController();
 
-  function updateLabel(failed = Boolean(music.error)) {
-    const playing = !failed && !music.paused;
-    button.toggleAttribute('data-playing', playing);
-    label.textContent = failed ? 'Retry music' : playing ? 'Pause music' : 'Play music';
+  // Browsers that block audible autoplay require a user gesture.
+  function startMusic() {
+    if (music.paused) music.play().catch(() => {});
   }
 
-  for (const event of ['play', 'pause', 'error']) {
-    music.addEventListener(event, () => updateLabel());
+  if (music.paused) {
+    for (const event of ['click', 'keydown']) {
+      document.addEventListener(event, startMusic, { capture: true, signal: fallback.signal });
+    }
+    music.addEventListener('playing', () => fallback.abort(), { once: true });
   }
-  button.addEventListener('click', async () => {
-    if (!music.paused && !music.error) {
-      music.pause();
-      return;
-    }
-    if (!music.hasAttribute('src')) music.src = music.dataset.src;
-    else if (music.error) music.load();
-    try {
-      await music.play();
-    } catch (error) {
-      if (error.name !== 'AbortError') updateLabel(true);
-    }
-  });
-  button.hidden = false;
 })();
 </script>
 
