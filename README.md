@@ -1,8 +1,14 @@
 # invite
 Pavan-Pinky Wedding invitation
 
-Open `index.html` to preview the invitation. The instrumental track loops
-and starts automatically where the browser allows it. If autoplay is blocked,
-the invitation shows a centered **Start** button. It disappears
-when tapped or clicked, or once music begins. When deploying, keep
-`audio/wedding-instrumental.m4a` in the `audio/` directory next to `index.html`.
+Serve the repository root with a static server (for example, `python3 -m http.server 8080`).
+
+- `/` is the original scroll-through invitation. Music starts automatically where the
+  browser allows it; otherwise a centered **Start** button appears.
+- `/v2/` is the timed portrait invitation. Select **Start** to begin. Tap left
+  or right to change scenes, the center to pause or resume, and **Replay** at
+  the end to start over.
+
+The original invitation shuffles the tracks in `soundtrack.js`. To add a track,
+put it in `audio/` and list it there. V2 plays the audio-only file `v2/bg.mp4`
+instead. Keep `img/`, `audio/`, and `soundtrack.js` in the repository root when deploying.

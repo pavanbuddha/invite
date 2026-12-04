@@ -239,7 +239,7 @@ img{display:block}
 }
 </style>
 
-<audio id="wedding-music" src="audio/wedding-instrumental.m4a" autoplay loop></audio>
+<audio id="wedding-music"></audio>
 
 <div class="col">
 
@@ -611,30 +611,34 @@ document.addEventListener('visibilitychange',()=>{document.hidden?stop():(inView
 addEventListener('resize',()=>fx.forEach(f=>{f.W=0;}));
 })();
 </script>
+<script src="soundtrack.js"></script>
 <script>
 (() => {
   const music = document.getElementById('wedding-music');
-  const prompt = document.getElementById('music-start');
-  const fallback = new AbortController();
+  const startButton = document.getElementById('music-start');
+  const soundtrack = createInviteSoundtrack(music, { onError: showStartButton });
 
-  // An explicit play request tells us when audible autoplay is blocked.
-  if (!music.paused) return;
-
-  prompt.addEventListener('click', () => { prompt.hidden = true; });
-  music.addEventListener('playing', () => {
-    prompt.hidden = true;
-    fallback.abort();
-  }, { once: true });
-
-  for (const event of ['click', 'keydown']) {
-    document.addEventListener(event, () => {
-      if (music.paused) music.play().catch(() => {});
-    }, { capture: true, signal: fallback.signal });
+  function showStartButton(error) {
+    if (error.name === 'NotAllowedError' && music.paused) startButton.hidden = false;
   }
 
-  music.play().catch(error => {
-    if (error.name === 'NotAllowedError' && music.paused) prompt.hidden = false;
+  function startMusic() {
+    soundtrack.play().catch(showStartButton);
+  }
+
+  startButton.addEventListener('click', () => {
+    startButton.hidden = true;
+    startMusic();
   });
+  music.addEventListener('playing', () => { startButton.hidden = true; });
+
+  for (const event of ['click', 'keydown']) {
+    document.addEventListener(event, event => {
+      if (!startButton.hidden && !startButton.contains(event.target) && music.paused) startMusic();
+    }, { capture: true });
+  }
+
+  startMusic();
 })();
 </script>
 
