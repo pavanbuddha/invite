@@ -233,7 +233,7 @@ h2 i { color: var(--antique-gold); }
 }
 
 .scene--blessing { --focus: 50% 8%; }
-.scene--couple { --focus: 50% 59%; }
+.scene--couple { --focus: 50% 0%; }
 .scene--haldi { --paper: #fbedcd; --focus: 50% 44%; }
 .scene--sangeeth { --paper: #fbebdc; --focus: 50% 48%; }
 .scene--marriage { --paper: #faead1; }
@@ -248,6 +248,7 @@ h2 i { color: var(--antique-gold); }
 }
 
 .scene-art img { object-position: var(--focus); }
+.scene--couple .scene-art img { transform-origin: center top; }
 
 .scene-art::after {
   content: '';
